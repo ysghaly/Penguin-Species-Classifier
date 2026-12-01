@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Penguin Species Classifier</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+<body>
+    <div class="container">
+        <h1>Penguin Species Predictor</h1>
+        <p class="subtitle">Enter penguin measurements to predict species (Adelie, Chinstrap, or Gentoo).</p>
+
+        <form action="{{ url_for('predict') }}" method="POST">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="island">Island</label>
+                    <select id="island" name="island" required>
+                        {% for isl in islands %}
+                        <option value="{{ isl }}" {% if form_data.get('island') == isl %}selected{% endif %}>
+                            {{ isl }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="sex">Sex <span class="hint">(optional)</span></label>
+                    <select id="sex" name="sex">
+                        <option value="" {% if not form_data.get('sex') %}selected{% endif %}>Unknown</option>
+                        {% for s in sexes %}
+                        <option value="{{ s }}" {% if form_data.get('sex') == s %}selected{% endif %}>
+                            {{ s }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="culmen_length_mm">Culmen Length (mm) <span class="hint">32–60</span></label>
+                    <input
+                        type="number"
+                        id="culmen_length_mm"
+                        name="culmen_length_mm"
+                        step="0.1"
+                        min="20"
+                        max="80"
+                        placeholder="e.g. 39.1"
+                        value="{{ form_data.get('culmen_length_mm', '') }}"
+                        required
+                    />
+                </div>
+
+                <div class="form-group">
+                    <label for="culmen_depth_mm">Culmen Depth (mm) <span class="hint">13–22</span></label>
+                    <input
+                        type="number"
+                        id="culmen_depth_mm"
+                        name="culmen_depth_mm"
+                        step="0.1"
+                        min="10"
+                        max="30"
+                        placeholder="e.g. 18.7"
+                        value="{{ form_data.get('culmen_depth_mm', '') }}"
+                        required
+                    />
+                </div>
+
+                <div class="form-group">
+                    <label for="flipper_length_mm">Flipper Length (mm) <span class="hint">172–231</span></label>
+                    <input
+                        type="number"
+                        id="flipper_length_mm"
+                        name="flipper_length_mm"
+                        step="1"
+                        min="140"
+                        max="270"
+                        placeholder="e.g. 181"
+                        value="{{ form_data.get('flipper_length_mm', '') }}"
+                        required
+                    />
+                </div>
+
+                <div class="form-group">
+                    <label for="body_mass_g">Body Mass (g) <span class="hint">2700–6300</span></label>
+                    <input
+                        type="number"
+                        id="body_mass_g"
+                        name="body_mass_g"
+                        step="10"
+                        min="1500"
+                        max="8000"
+                        placeholder="e.g. 3750"
+                        value="{{ form_data.get('body_mass_g', '') }}"
+                        required
+                    />
+                </div>
+            </div>
+
+            <button type="submit">Predict Species</button>
+        </form>
+
+        {% if error %}
+        <div class="error">
+            <strong>Error:</strong> {{ error }}
+        </div>
+        {% endif %}
+
+        {% if prediction %}
+        <div class="result">
+            <div class="result-label">Predicted Species</div>
+            <div class="result-species">{{ prediction }}</div>
+
+            {% if probabilities %}
+                {% for species_name, pct in probabilities.items() %}
+                <div class="prob-row">
+                    <div class="prob-header">
+                        <span>{{ species_name }}</span>
+                        <span>{{ "%.2f"|format(pct) }}%</span>
+                    </div>
+                    <div class="prob-track">
+                        <div class="prob-fill" style="width: {{ pct }}%;"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
